@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IELTS Writing Evaluator</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #637083;
+      --line: #d9e1ea;
+      --paper: #ffffff;
+      --wash: #f4f7fb;
+      --blue: #2563eb;
+      --green: #11845b;
+      --amber: #b7791f;
+      --red: #c2410c;
+      --violet: #6d28d9;
+      --shadow: 0 18px 45px rgba(23, 32, 42, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf1fb 0%, #f7f9fc 46%, #eef5f1 100%);
+      min-height: 100vh;
+    }
+
+    button, textarea, select, input { font: inherit; }
+
+    .app {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    .score-hero {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      padding: 16px 18px;
+      min-width: 180px;
+      text-align: center;
+    }
+
+    .score-hero span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .score-hero strong {
+      display: block;
+      font-size: 46px;
+      line-height: 1;
+      color: var(--blue);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(23, 32, 42, .08);
+    }
+
+    .panel-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2 { margin: 0; font-size: 18px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      min-width: 160px;
+      flex: 1;
+    }
+
+    select, input {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 520px;
+      resize: vertical;
+      border: 0;
+      outline: none;
+      padding: 18px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: #fff;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metrics, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: var(--wash);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .chip strong { color: var(--ink); }
+
+    .btn {
+      border: 0;
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 9px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+    }
+
+    .btn:hover { filter: brightness(.95); }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: #e9eef5;
+    }
+
+    .results {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .criterion {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .criterion-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .criterion h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .band {
+      min-width: 54px;
+      text-align: center;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--blue);
+      padding: 6px 8px;
+      font-weight: 800;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #e5ebf3;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--red), var(--amber), var(--green), var(--blue));
+      transition: width .25s ease;
+    }
+
+    .criterion p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .feedback {
+      padding: 16px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+    }
+
+    .feedback h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .feedback-list {
+      margin: 0;
+      padding-left: 19px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .feedback-list li + li { margin-top: 7px; }
+
+    .notice {
+      border-left: 4px solid var(--violet);
+      background: #f5f0ff;
+      padding: 12px;
+      border-radius: 6px;
+      color: #37225f;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .empty {
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 14px;
+      background: var(--wash);
+      border-radius: 8px;
+      border: 1px dashed var(--line);
+    }
+
+    @media (max-width: 900px) {
+      header, .layout { grid-template-columns: 1fr; }
+      .score-hero { text-align: left; min-width: 0; }
+      textarea { min-height: 420px; }
+    }
+
+    @media (max-width: 560px) {
+      .app { width: min(100% - 20px, 1220px); padding-top: 18px; }
+      .panel-head, .toolbar { align-items: stretch; flex-direction: column; }
+      .actions, .btn, label { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>IELTS Writing Evaluator</h1>
+        <p class="subtitle">Вставь свой ответ, выбери тип задания и получи примерную оценку по критериям IELTS: Task Achievement/Response, Coherence and Cohesion, Lexical Resource, Grammar Range and Accuracy.</p>
+      </div>
+      <section class="score-hero" aria-live="polite">
+        <span>Overall band</span>
+        <strong id="overallScore">0.0</strong>
+      </section>
+    </header>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Текст ответа</h2>
+          <div class="chip">Цель: <strong id="targetWords">250+</strong> слов</div>
+        </div>
+
+        <div class="controls">
+          <label>
+            Тип задания
+            <select id="taskType">
+              <option value="task2">Writing Task 2</option>
+              <option value="task1">Academic Task 1</option>
+              <option value="general1">General Training Task 1</option>
+            </select>
+          </label>
+          <label>
+            Тема / вопрос
+            <input id="promptInput" placeholder="Например: advantages and disadvantages">
+          </label>
+          <label>
+            Целевой band
+            <select id="targetBand">
+              <option>6.0</option>
+              <option selected>7.0</option>
+              <option>7.5</option>
+              <option>8.0</option>
+              <option>8.5</option>
+              <option>9.0</option>
+            </select>
+          </label>
+        </div>
+
+        <textarea id="essayText" spellcheck="true" placeholder="Напиши или вставь сюда IELTS Writing response..."></textarea>
+
+        <div class="toolbar">
+          <div class="metrics">
+            <span class="chip">Слов: <strong id="wordCount">0</strong></span>
+            <span class="chip">Предложений: <strong id="sentenceCount">0</strong></span>
+            <span class="chip">Средняя длина: <strong id="avgSentence">0</strong></span>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="sampleBtn" type="button">Вставить пример</button>
+            <button class="btn" id="evaluateBtn" type="button">Оценить</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Оценка</h2>
+          <span class="chip">шаг 0.5 band</span>
+        </div>
+        <div class="results" id="criteria"></div>
+        <div class="feedback">
+          <h2>Рекомендации</h2>
+          <div id="feedbackBox" class="empty">Добавь текст и нажми «Оценить». Приложение покажет сильные стороны, слабые места и ближайшие шаги для роста.</div>
+          <div class="notice">Это автоматическая ориентировочная оценка. Для официального результата нужен сертифицированный IELTS examiner, но такой анализ хорошо помогает быстро увидеть проблемные зоны.</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const textArea = document.querySelector("#essayText");
+    const taskType = document.querySelector("#taskType");
+    const promptInput = document.querySelector("#promptInput");
+    const targetBand = document.querySelector("#targetBand");
+    const targetWords = document.querySelector("#targetWords");
+    const wordCount = document.querySelector("#wordCount");
+    const sentenceCount = document.querySelector("#sentenceCount");
+    const avgSentence = document.querySelector("#avgSentence");
+    const overallScore = document.querySelector("#overallScore");
+    const criteriaBox = document.querySelector("#criteria");
+    const feedbackBox = document.querySelector("#feedbackBox");
+
+    const linkingWords = ["however", "therefore", "moreover", "furthermore", "although", "whereas", "while", "because", "since", "consequently", "nevertheless", "in addition", "for example", "for instance", "on the other hand", "as a result", "firstly", "secondly", "finally"];
+    const academicWords = ["significant", "beneficial", "detrimental", "contribute", "impact", "factor", "trend", "proportion", "indicate", "illustrate", "whereas", "evidence", "policy", "individuals", "society", "development", "environment", "economic"];
+    const weakWords = ["very", "really", "good", "bad", "thing", "stuff", "nice", "a lot"];
+
+    const sampleEssay = `In recent years, many people have argued that governments should invest more money in public transport rather than building new roads. I partly agree with this view because efficient transport systems can reduce pollution and make cities more accessible, although roads are still necessary in some areas.
+
+Firstly, public transport can solve several problems at the same time. When buses, metro lines and trains are reliable, fewer people need to drive private cars every day. As a result, traffic congestion becomes less severe and air quality improves. This is especially important in large cities where thousands of commuters travel during the same hours. Moreover, affordable public transport helps students, elderly people and low-income workers reach schools, hospitals and workplaces without spending too much money.
+
+However, it would be unrealistic to ignore the importance of roads completely. Rural communities, delivery companies and emergency services depend on a safe road network. If roads are poorly maintained, economic activity can slow down and people may have difficulty accessing essential services. Therefore, governments should not simply stop road construction, but they should be more selective and focus on places where new roads are genuinely needed.
+
+In conclusion, I believe that public transport deserves priority because it brings wider social and environmental benefits. Nevertheless, a balanced approach is required, with road projects limited to areas where they provide clear practical value.`;
+
+    function getTargetWords() {
+      return taskType.value === "task2" ? 250 : 150;
+    }
+
+    function tokenize(text) {
+      return text.toLowerCase().match(/[a-zа-яё]+(?:[-'][a-zа-яё]+)?/gi) || [];
+    }
+
+    function splitSentences(text) {
+      return text.split(/[.!?]+/).map(sentence => sentence.trim()).filter(Boolean);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function roundBand(value) {
+      return clamp(Math.round(value * 2) / 2, 0, 9).toFixed(1);
+    }
+
+    function countMatches(text, list) {
+      const lower = text.toLowerCase();
+      return list.reduce((total, item) => total + (lower.includes(item) ? 1 : 0), 0);
+    }
+
+    function uniqueRatio(words) {
+      if (!words.length) return 0;
+      return new Set(words).size / words.length;
+    }
+
+    function estimate(text) {
+      const words = tokenize(text);
+      const sentences = splitSentences(text);
+      const paragraphs = text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+      const target = getTargetWords();
+      const wordTotal = words.length;
+      const sentenceTotal = sentences.length;
+      const avgLen = sentenceTotal ? wordTotal / sentenceTotal : 0;
+      const longSentences = sentences.filter(sentence => tokenize(sentence).length >= 18).length;
+      const shortSentences = sentences.filter(sentence => tokenize(sentence).length <= 8).length;
+      const linkCount = countMatches(text, linkingWords);
+      const academicCount = countMatches(text, academicWords);
+      const weakCount = countMatches(text, weakWords);
+      const commaCount = (text.match(/,/g) || []).length;
+      const topicWords = tokenize(promptInput.value).filter(word => word.length > 4);
+      const topicCoverage = topicWords.length ? topicWords.filter(word => words.includes(word)).length / topicWords.length : 0.7;
+
+      const lengthScore = clamp((wordTotal / target) * 7.2, 1, 8.4);
+      const paragraphScore = clamp(paragraphs.length >= 4 ? 7.4 : paragraphs.length >= 3 ? 6.5 : paragraphs.length >= 2 ? 5.6 : 4.5, 1, 8);
+      const taskFocus = clamp(lengthScore * 0.45 + paragraphScore * 0.25 + topicCoverage * 1.4 + (text.includes("?") ? -0.2 : 0.1), 1, 9);
+
+      const cohesion = clamp(4.2 + Math.min(linkCount, 10) * 0.28 + Math.min(paragraphs.length, 5) * 0.35 + (sentenceTotal >= 8 ? 0.7 : 0) + (avgLen > 12 && avgLen < 28 ? 0.6 : -0.2), 1, 9);
+      const lexical = clamp(3.8 + uniqueRatio(words) * 3.2 + Math.min(academicCount, 9) * 0.22 - Math.min(weakCount, 8) * 0.13 + (wordTotal >= target ? 0.5 : 0), 1, 9);
+      const grammar = clamp(4 + Math.min(longSentences, 7) * 0.32 + Math.min(commaCount, 12) * 0.08 + (shortSentences > sentenceTotal / 2 ? -0.6 : 0) + (avgLen >= 13 && avgLen <= 26 ? 0.8 : 0) + (/\b(is|are|was|were|has|have|had|will|would|can|could|should)\b/i.test(text) ? 0.35 : 0), 1, 9);
+
+      return {
+        wordTotal,
+        sentenceTotal,
+        avgLen,
+        paragraphs: paragraphs.length,
+        linkCount,
+        weakCount,
+        target,
+        scores: {
+          "Task Achievement / Response": taskFocus,
+          "Coherence and Cohesion": cohesion,
+          "Lexical Resource": lexical,
+          "Grammatical Range and Accuracy": grammar
+        }
+      };
+    }
+
+    function bandComment(name, score, stats) {
+      const band = Number(roundBand(score));
+      if (name.includes("Task")) {
+        if (stats.wordTotal < stats.target) return "Ответ короче рекомендуемого минимума, поэтому раскрытие задания сильно проседает.";
+        if (band >= 7) return "Позиция и развитие идей выглядят достаточно уверенно для высокого band.";
+        return "Нужно яснее отвечать на вопрос и развивать каждую основную идею примером или объяснением.";
+      }
+      if (name.includes("Coherence")) {
+        if (stats.paragraphs < 3) return "Добавь чёткое деление на introduction, body paragraphs и conclusion.";
+        if (stats.linkCount < 4) return "Используй больше точных связок, но без механического повторения.";
+        return "Структура читается логично, связи между предложениями заметны.";
+      }
+      if (name.includes("Lexical")) {
+        if (stats.weakCount > 3) return "Замени простые слова вроде good, bad, very, thing на более точные формулировки.";
+        if (band >= 7) return "Словарь выглядит достаточно разнообразным, продолжай добавлять topic-specific vocabulary.";
+        return "Нужно больше академической и тематической лексики.";
+      }
+      if (stats.avgLen < 10) return "Предложения слишком короткие: добавь complex sentences с although, because, while, which.";
+      if (stats.avgLen > 30) return "Некоторые предложения могут быть слишком длинными; раздели их для контроля грамматики.";
+      return "Есть признаки разнообразия грамматики, но точность всё равно стоит проверять вручную.";
+    }
+
+    function buildFeedback(stats, overall) {
+      const advice = [];
+      const goal = Number(targetBand.value);
+      if (stats.wordTotal < stats.target) advice.push(`Доведи объём минимум до ${stats.target} слов: сейчас ${stats.wordTotal}.`);
+      if (stats.paragraphs < 4 && taskType.value === "task2") advice.push("Для Task 2 сделай 4 абзаца: introduction, два body paragraphs и conclusion.");
+      if (stats.linkCount < 5) advice.push("Добавь логические связки: however, moreover, as a result, for example, nevertheless.");
+      if (stats.weakCount > 2) advice.push("Убери слишком общие слова и замени их точными IELTS-формулировками.");
+      if (stats.avgLen < 13) advice.push("Добавь сложные предложения с reason, contrast и result clauses.");
+      if (overall < goal) advice.push(`До цели ${goal.toFixed(1)} ближе всего подтянуть самый низкий критерий, а не просто писать длиннее.`);
+      else advice.push("Текущий текст примерно достигает выбранной цели; теперь фокус на точности грамматики и естественности словаря.");
+      return advice.slice(0, 5);
+    }
+
+    function render() {
+      const stats = estimate(textArea.value);
+      wordCount.textContent = stats.wordTotal;
+      sentenceCount.textContent = stats.sentenceTotal;
+      avgSentence.textContent = stats.sentenceTotal ? stats.avgLen.toFixed(1) : "0";
+      targetWords.textContent = `${stats.target}+`;
+
+      const scoreValues = Object.values(stats.scores);
+      const overall = scoreValues.reduce((sum, value) => sum + value, 0) / scoreValues.length;
+      overallScore.textContent = stats.wordTotal ? roundBand(overall) : "0.0";
+
+      criteriaBox.innerHTML = "";
+      Object.entries(stats.scores).forEach(([name, value]) => {
+        const band = stats.wordTotal ? roundBand(value) : "0.0";
+        const item = document.createElement("article");
+        item.className = "criterion";
+        item.innerHTML = `
+          <div class="criterion-top">
+            <h3>${name}</h3>
+            <span class="band">${band}</span>
+          </div>
+          <div class="bar"><span style="width: ${(Number(band) / 9) * 100}%"></span></div>
+          <p>${stats.wordTotal ? bandComment(name, value, stats) : "Оценка появится после добавления текста."}</p>
+        `;
+        criteriaBox.appendChild(item);
+      });
+
+      if (!stats.wordTotal) {
+        feedbackBox.className = "empty";
+        feedbackBox.textContent = "Добавь текст и нажми «Оценить». Приложение покажет сильные стороны, слабые места и ближайшие шаги для роста.";
+        return;
+      }
+
+      const advice = buildFeedback(stats, Number(roundBand(overall)));
+      feedbackBox.className = "";
+      feedbackBox.innerHTML = `<ul class="feedback-list">${advice.map(item => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    document.querySelector("#evaluateBtn").addEventListener("click", render);
+    document.querySelector("#sampleBtn").addEventListener("click", () => {
+      textArea.value = sampleEssay;
+      promptInput.value = "governments should invest in public transport rather than roads";
+      taskType.value = "task2";
+      render();
+      textArea.focus();
+    });
+
+    textArea.addEventListener("input", () => {
+      const stats = estimate(textArea.value);
+      wordCount.textContent = stats.wordTotal;
+      sentenceCount.textContent = stats.sentenceTotal;
+      avgSentence.textContent = stats.sentenceTotal ? stats.avgLen.toFixed(1) : "0";
+    });
+
+    taskType.addEventListener("change", render);
+    targetBand.addEventListener("change", render);
+    promptInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
